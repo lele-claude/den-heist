@@ -1,7 +1,8 @@
 // Shared helpers: random numbers, textures, materials, the static-geometry Builder and collision.
 import * as THREE from 'three';
 
-export const EYE = 0.8;           // eye height of EVERY fox: PC and VR players are the same height
+export const EYE = 0.6;           // eye height of every PLAYER, PC and VR alike. Lower = closer to the floor
+export const FOX_EYE = 0.8;       // eye height of the full-size fox model (the residents)
 export const FLOOR = 0.05;        // indoor floor height
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;

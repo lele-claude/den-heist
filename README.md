@@ -11,7 +11,7 @@ PC: WASD walk, mouse look, Shift run, C sneak, Space jump, E use/steal/hide (hol
 VR: you have no legs. Push off floors and walls with your hands. Trigger or grip uses things. Right stick snap turns. Right trigger drives, left trigger reverses, A/B leaves the seat or toggles the torch, X/Y resets your height.
 
 ## Where to change things
-`js/cast.js` residents (look, lines, speed, sight, hearing) | `js/ai.js` routines | `js/house.js` rooms | `js/loot.js` items | `js/main.js` `quota` and `TIERS` | `js/fox.js` fox model and fur | `js/vr.js` arm movement
+`js/cast.js` residents (look, lines, speed, sight, hearing) | `js/ai.js` routines | `js/house.js` rooms | `js/loot.js` items | `js/main.js` `quota` and `TIERS` | `js/fox.js` fox model and fur | `js/vr.js` arm movement | `js/util.js` `EYE` player height
 
 ## Tests (from this folder, with `game` parent served on port 8123)
 `node rules.cjs`, `node behave.cjs`, `node hide.cjs`, `node mp.cjs`, `node vrtest.cjs`

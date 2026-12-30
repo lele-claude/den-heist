@@ -1,7 +1,7 @@
 // The foxes. A signed-distance sculpture is meshed once (surface nets), skinned to a skeleton,
 // and covered in real shell fur. Every limb is posed with IK, so PC legs and VR arms share one body.
 import * as THREE from 'three';
-import { Builder, clamp, lerp, damp, smooth, makeCanvasTexture, tex, foxFace } from './util.js';
+import { EYE, FOX_EYE, Builder, clamp, lerp, damp, smooth, makeCanvasTexture, tex, foxFace } from './util.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* ---------- skeleton (bind pose, metres, facing +Z) ---------- */
@@ -269,7 +269,7 @@ export class Fox {
   limb(up, mid, end, target, pole, stretchy, parent) {
     const U = this.bone[up], M = this.bone[mid], E = this.bone[end], ru = M.userData.rest, rl = E.userData.rest;
     parent.matrixWorld.decompose(_d, _qp, _c); const S = _a.copy(U.userData.rest).applyMatrix4(parent.matrixWorld);
-    let a = ru.length(), b = rl.length(); const dir = _b.copy(target).sub(S); let d = Math.max(dir.length(), .02); dir.divideScalar(d);
+    let a = ru.length() * this.size, b = rl.length() * this.size; const dir = _b.copy(target).sub(S); let d = Math.max(dir.length(), .02); dir.divideScalar(d);
     const k = d > (a + b) * .985 ? (stretchy ? Math.min(d / ((a + b) * .985), 2.6) : 1) : 1; a *= k; b *= k; d = Math.min(d, (a + b) * .995); d = Math.max(d, Math.abs(a - b) + .005);
     const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x)), pl = _c.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize();
     const e = V(0, 0, 0).copy(dir).multiplyScalar(x).addScaledVector(pl, h);       // elbow, relative to S
@@ -284,6 +284,8 @@ export class Fox {
     if (s.pose) this.pose = s.pose; const P = this.pose, B = this.bone, sp = s.speed || 0, t = this.t += dt, sit = P === 'game' || P === 'sit' || P === 'drive' || P === 'read' || P === 'tied' || P === 'jailed' || P === 'eat', lie = P === 'sleep' || P === 'hide', run = sp > 1.75;
     // VR players have no legs: the leg bones fold up inside the hips, which leaves a smooth furry torso
     const legless = !!s.vr; if (legless !== this.legless) { this.legless = legless; for (const q of ['thL', 'thR']) B[q].scale.setScalar(legless ? .001 : 1); }
+    // VR bodies stay full size and hang down to the floor; players with legs are scaled to the same eye height
+    const size = legless || s.full ? 1 : this.look.size || 1; if (size !== this.size) { this.size = size; this.group.scale.setScalar(size); }
     this.u.uTime.value = clock;
     this.sitK = damp(this.sitK, sit ? 1 : 0, 9, dt); this.lieK = damp(this.lieK, lie ? 1 : 0, 7, dt);
     this.walk += dt * (sp * (run ? 6.4 : 8.4)); const w = this.walk, mv = clamp(sp / .8, 0, 1), cr = s.crouch || 0, breath = Math.sin(t * 1.9) * .003;
@@ -337,5 +339,6 @@ export class Fox {
   }
   dispose() { this.group.removeFromParent(); this.fur.geometry.dispose(); this.skel.dispose(); }
 }
-export const crookLook = (coat, i = 0) => ({ coat, shirt: [...SHIRTS.crook], gear: [['mask'], i % 2 ? ['cap', 0x23252e] : ['beanie', 0x23252e]] });
+export const PLAYER_SIZE = EYE / FOX_EYE;
+export const crookLook = (coat, i = 0) => ({ size: PLAYER_SIZE, coat, shirt: [...SHIRTS.crook], gear: [['mask'], i % 2 ? ['cap', 0x23252e] : ['beanie', 0x23252e]] });
 export { foxFace };

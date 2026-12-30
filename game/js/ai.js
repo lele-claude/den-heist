@@ -1,6 +1,6 @@
 // Resident AI. Runs only on the host. Routine -> investigate -> chase -> search -> back to routine.
 import * as THREE from 'three';
-import { FLOOR, EYE, angDiff, damp, clamp } from './util.js';
+import { FLOOR, FOX_EYE as EYE, angDiff, damp, clamp } from './util.js';
 import { chatLog } from './house.js';
 
 const CELL = .2, R = .19;

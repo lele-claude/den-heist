@@ -282,11 +282,13 @@ export class Fox {
   /* s: {pose, speed, crouch 0..1, yawLook, pitchLook, vr:{L,R} world hand positions, dist to camera} */
   update(dt, s = {}) {
     if (s.pose) this.pose = s.pose; const P = this.pose, B = this.bone, sp = s.speed || 0, t = this.t += dt, sit = P === 'game' || P === 'sit' || P === 'drive' || P === 'read' || P === 'tied' || P === 'jailed' || P === 'eat', lie = P === 'sleep' || P === 'hide', run = sp > 1.75;
+    // VR players have no legs: the leg bones fold up inside the hips, which leaves a smooth furry torso
+    const legless = !!s.vr; if (legless !== this.legless) { this.legless = legless; for (const q of ['thL', 'thR']) B[q].scale.setScalar(legless ? .001 : 1); }
     this.u.uTime.value = clock;
     this.sitK = damp(this.sitK, sit ? 1 : 0, 9, dt); this.lieK = damp(this.lieK, lie ? 1 : 0, 7, dt);
     this.walk += dt * (sp * (run ? 6.4 : 8.4)); const w = this.walk, mv = clamp(sp / .8, 0, 1), cr = s.crouch || 0, breath = Math.sin(t * 1.9) * .003;
     const floorSit = P === 'tied' || P === 'jailed';
-    let hy = lerp(.36 - cr * .13, floorSit ? .1 : .325, this.sitK) + breath + Math.abs(Math.sin(w)) * .02 * mv * (1 - this.sitK), lean = lerp((run ? .28 : .07) * mv + cr * .55, P === 'game' ? .13 : P === 'drive' ? .02 : .0, this.sitK);
+    let hy = lerp(.36 - cr * .13, floorSit ? .1 : .325, this.sitK) + breath + Math.abs(Math.sin(w)) * .02 * mv * (1 - this.sitK) * (legless ? 0 : 1), lean = lerp((run ? .28 : .07) * mv + cr * .55, P === 'game' ? .13 : P === 'drive' ? .02 : .0, this.sitK);
     if (P === 'cook') lean += .1; if (P === 'dance') { hy += Math.abs(Math.sin(t * 6.2)) * .022; }
     this.hy = damp(this.hy, hy, 14, dt); this.lean = damp(this.lean, lean, 9, dt);
     this.tilt.rotation.x = -this.lieK * Math.PI / 2; this.tilt.position.set(0, this.lieK * .1, this.lieK * .42);
@@ -321,6 +323,7 @@ export class Fox {
       const sg = q === 'L' ? 1 : -1; let tgt;
       if (s.vr) { tgt = s.vr[q]; } else { this.hands[q].x = damp(this.hands[q].x, T.x, 16, dt); this.hands[q].y = damp(this.hands[q].y, T.y, 16, dt); this.hands[q].z = damp(this.hands[q].z, T.z, 16, dt); tgt = world(this.hands[q].clone()); }
       this.limb('sh' + q, 'el' + q, 'ha' + q, tgt, V(sg * .55, -.6, -.6).transformDirection(this.tilt.matrixWorld), true, B.chest); B['ha' + q].rotation.set(P === 'game' || P === 'drive' ? -.5 : 0, 0, 0);
+      if (legless) continue;
       const ph = w + (q === 'L' ? 0 : Math.PI), st = (run ? .17 : .1) * mv, foot = V(sg * .078, .07 + Math.max(0, Math.cos(ph)) * (run ? .1 : .055) * mv, -.015 + Math.sin(ph) * st);
       if (floorSit) foot.set(sg * .1, .075, .24); else foot.lerp(V(sg * .085, P === 'drive' ? .1 : .07, .2), this.sitK); if (lie) foot.set(sg * .07, .09, 0);
       if (s.lift) foot.y += s.lift;

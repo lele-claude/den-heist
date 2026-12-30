@@ -8,7 +8,7 @@ Try it on one PC: `cd game && python3 -m http.server 8000`, then open http://loc
 
 ## Controls
 PC: WASD walk, mouse look, Shift run, C sneak, Space jump, E use/steal/hide (hold to pick locks), F torch, Q listen (house owner).
-VR: push off floors and walls with your hands. Trigger or grip uses things. Right stick snap turns. Right trigger drives, left trigger reverses, A/B leaves the seat or toggles the torch, X/Y resets your height.
+VR: you have no legs. Push off floors and walls with your hands. Trigger or grip uses things. Right stick snap turns. Right trigger drives, left trigger reverses, A/B leaves the seat or toggles the torch, X/Y resets your height.
 
 ## Where to change things
 `js/cast.js` residents (look, lines, speed, sight, hearing) | `js/ai.js` routines | `js/house.js` rooms | `js/loot.js` items | `js/main.js` `quota` and `TIERS` | `js/fox.js` fox model and fur | `js/vr.js` arm movement

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Den Heist</title>
+<meta name="claude:search" content="A 3D stealth heist game for PC and VR. You play a fox burglar who drives a van down a night-time street and sneaks into houses to steal loot, avoid the fox who lives there and save for a den of your own. Private-code co-op and a mode where one player defends the house. Looks like a moody cartoon suburb with furry foxes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff3da;--gold:#ffc24a;--red:#d9503c;--deep:#0d1b20}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0d1424;color:var(--ink);font:700 17px/1.4 Nunito,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(9,15,28,.86),rgba(9,15,28,.35) 55%,transparent);pointer-events:none}
+#boot:not(.ready){background:#0d1424}#boot>*{max-width:560px;pointer-events:auto}
+h1{font:400 clamp(58px,10vw,124px)/.88 "Lilita One",Impact,sans-serif;margin:0 0 14px;color:var(--gold);text-shadow:0 5px 0 #7d3a16}
+#boot p{margin:0 0 20px;font-size:18px}.go{display:none;gap:12px;flex-wrap:wrap}.ready .go{display:flex}.ready #loading{display:none}
+button{font:900 21px Nunito,sans-serif;color:#26120a;background:var(--gold);border:0;border-radius:12px;min-height:56px;padding:0 28px;cursor:pointer}button:hover{background:#ffd884}button:focus-visible{outline:4px solid #fff;outline-offset:3px}#goVR{background:var(--red);color:#fff}#goVR:hover{background:#ee6a55}[hidden]{display:none!important}
+#loading{width:320px}#loading div{height:10px;border-radius:5px;background:#26334d;overflow:hidden;margin-top:8px}#loadbar{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.keys{margin-top:20px;font-size:15px;color:#cfd8e6}#vrNote{font-size:15px;margin:14px 0 0;color:#cfd8e6}
+.playing #boot{display:none}.hud{position:fixed;pointer-events:none;display:none;text-shadow:0 2px 5px #000}.playing .hud{display:block}.vr .hud,.pc #top,.pc #help,.pc #prompt{display:none!important}
+#top{left:20px;top:16px}#money{font:400 40px/1 "Lilita One",Impact,sans-serif;color:var(--gold)}#track{width:230px;height:8px;border-radius:4px;background:rgba(0,0,0,.5);margin:5px 0;overflow:hidden}#bar{display:block;height:100%;width:0;background:#6fce82}#sack.hot{color:var(--gold)}
+#dot{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.75}
+#prompt{left:50%;top:58%;transform:translateX(-50%);padding:9px 18px;border-radius:10px;background:rgba(13,27,32,.86);opacity:0;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}#prompt.on{opacity:1}#holdw{left:50%;top:calc(58% + 48px);width:200px;margin-left:-100px;height:7px;border-radius:4px;overflow:hidden}#hold{display:block;height:100%;width:0;background:var(--gold)}
+#toast{left:50%;bottom:7%;transform:translate(-50%,10px);max-width:min(520px,92vw);text-align:center;padding:12px 22px;border-radius:12px;background:rgba(13,27,32,.9);font-size:19px;opacity:0;transition:.25s}#toast.on{opacity:1;transform:translate(-50%,0)}
+#hide{inset:0;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse 75% 60%,transparent 45%,rgba(0,0,0,.93) 100%)}#hide.on{opacity:1}#hide.wardrobe{background:repeating-linear-gradient(0deg,rgba(14,8,5,.97) 0 46px,transparent 54px 84px,rgba(14,8,5,.97) 92px)}#hide.bed{background:linear-gradient(0deg,rgba(0,0,0,.65),transparent 24% 58%,rgba(0,0,0,.97) 72%)}
+#danger{inset:0;opacity:0;transition:opacity .3s}#danger.a1{opacity:1;box-shadow:inset 0 0 110px rgba(255,200,60,.4)}#danger.a2{opacity:1;box-shadow:inset 0 0 150px rgba(255,50,30,.7)}
+#jail{inset:0;opacity:0;text-align:center;padding-top:14vh}#jail.on{opacity:1}#big{font:400 130px/1 "Lilita One",Impact,sans-serif}
+#chat{right:18px;bottom:18px;width:300px;max-width:44vw;padding:12px 14px;border-radius:12px;background:rgba(20,18,31,.88);opacity:0}#chat.on{opacity:1}#chat.panic{background:rgba(120,14,32,.92)}#chat p{margin:2px 0;font-size:15px;overflow-wrap:anywhere}#chat b{color:#c9a8ff}
+#help{right:18px;top:16px;font-size:14px;text-align:right;color:#dfe6ef}#help span{display:none}#help.on span{display:block}
+#pads{display:none}.touch.playing #pads{display:flex;position:fixed;right:14px;bottom:18px;gap:10px;flex-wrap:wrap;width:164px;justify-content:flex-end}#pads button{width:76px;min-height:62px;padding:0;font-size:16px;background:rgba(255,194,74,.85)}#pads .on{background:#6fce82}.touch #chat{bottom:170px}.touch #help{display:none!important}
+@media(max-width:600px){#prompt{font-size:15px}#toast{font-size:16px;bottom:34%}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<canvas id="view"></canvas>
+<div class="hud" id="hide"></div><div class="hud" id="danger"></div>
+<div class="hud" id="top"><div id="money"></div><div id="job"></div><div id="track"><i id="bar"></i></div><div id="sack"></div></div>
+<div class="hud" id="dot"></div><div class="hud" id="prompt"></div><div class="hud" id="holdw"><i id="hold"></i></div><div class="hud" id="toast" role="status"></div>
+<div class="hud" id="jail"><div id="big"></div><div id="bigsub"></div></div>
+<div class="hud" id="chat"><b>His stream chat</b><div id="chatlines"></div></div>
+<div class="hud" id="help">H for controls<span>WASD walk, mouse look, Shift run</span><span>C sneak, Space jump, F torch</span><span>E or click: use, steal, hide</span></div>
+<div id="pads"><button id="bLight">Torch</button><button id="bSneak">Sneak</button><button id="bJump">Jump</button><button id="bAct">Use</button></div>
+<main id="boot"><h1>Den Heist</h1><p>You are a fox with a van and no house. Your neighbours have very nice houses.</p>
+<div id="loading"><span id="load">Loading</span><div><i id="loadbar"></i></div></div>
+<div class="go"><button id="goPC">Play</button><button id="goVR" hidden>Enter VR</button></div>
+<div class="go keys">WASD to walk, mouse to look, C to sneak, E to use. Friends join from the computer in the back of the van.</div><p id="vrNote" hidden>To play in VR, open this game in a headset browser.</p></main>
+<script type="module" src="js/main.js"></script></body></html>
